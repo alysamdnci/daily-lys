@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>the daily lys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Caveat:wght@500;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF9F4;
+    --card:#FFFFFF;
+    --blush:#FFD9E3;
+    --blush-deep:#F6AFC4;
+    --rose:#E88AA3;
+    --mauve:#8A5C6D;
+    --ink:#4A3B42;
+    --ink-soft:#8C7680;
+    --sage:#E3EEE1;
+    --sage-deep:#AECBAA;
+    --gold:#EAC98B;
+    --lilac:#E7DEF5;
+    --shadow: 0 8px 24px rgba(200,140,160,0.14);
+    --radius: 22px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 10% 0%, #FFEFF3 0%, transparent 45%),
+      radial-gradient(circle at 90% 10%, #F3EEFB 0%, transparent 40%),
+      var(--cream);
+    font-family:'Quicksand',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 10px;}
+
+  /* ---- header ---- */
+  header.hero{
+    text-align:center;
+    padding:22px 20px 26px;
+    position:relative;
+  }
+  .tape{
+    position:absolute;
+    top:-6px;
+    width:120px;
+    height:34px;
+    background:repeating-linear-gradient(45deg, var(--gold) 0 8px, #F2DBA3 8px 16px);
+    opacity:.55;
+    transform:rotate(-4deg);
+    border-radius:3px;
+    left:50%;
+    margin-left:-60px;
+  }
+  h1.title{
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    font-weight:700;
+    font-size:2.6rem;
+    margin:14px 0 2px;
+    color:var(--mauve);
+  }
+  .script{
+    font-family:'Caveat',cursive;
+    font-size:1.5rem;
+    color:var(--rose);
+    display:block;
+  }
+  .date-line{
+    font-size:.95rem;
+    color:var(--ink-soft);
+    margin-top:6px;
+    letter-spacing:.02em;
+  }
+  .name-edit{
+    margin-top:10px;
+    font-family:'Caveat',cursive;
+    font-size:1.3rem;
+    color:var(--mauve);
+    background:transparent;
+    border:none;
+    border-bottom:2px dashed var(--blush-deep);
+    text-align:center;
+    outline:none;
+    width:260px;
+  }
+
+  /* ---- section shell ---- */
+  section.card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    margin:20px 0;
+    overflow:hidden;
+    border:1px solid rgba(232,138,163,0.10);
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 20px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .card-icon{
+    font-size:1.5rem;
+    width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:50%;
+    flex-shrink:0;
+  }
+  .card-titles{flex:1;}
+  .card-titles h2{
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    font-size:1.3rem;
+    margin:0;
+    color:var(--mauve);
+  }
+  .card-titles p{
+    margin:2px 0 0;
+    font-size:.8rem;
+    color:var(--ink-soft);
+  }
+  .chev{
+    font-size:1.1rem;
+    color:var(--blush-deep);
+    transition:transform .25s ease;
+  }
+  .card.open .chev{transform:rotate(180deg);}
+  .card-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s ease;
+    padding:0 20px;
+  }
+  .card.open .card-body{
+    padding-bottom:20px;
+  }
+  .subsection{margin-top:16px;}
+  .subsection:first-child{margin-top:2px;}
+  .sub-label{
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .refresh-btn{
+    background:var(--blush);
+    border:none;
+    color:var(--mauve);
+    font-family:'Quicksand',sans-serif;
+    font-weight:700;
+    font-size:.72rem;
+    padding:4px 10px;
+    border-radius:20px;
+    cursor:pointer;
+    margin-left:auto;
+  }
+  .refresh-btn:hover{background:var(--blush-deep);color:#fff;}
+  .refresh-btn:disabled{opacity:.5;cursor:wait;}
+  .content-box{
+    font-size:.92rem;
+    line-height:1.55;
+    color:var(--ink);
+    white-space:pre-wrap;
+  }
+  .content-box.empty, .placeholder{
+    color:var(--ink-soft);
+    font-style:italic;
+    font-size:.85rem;
+  }
+  .timestamp{
+    font-size:.68rem;
+    color:#C9AEB8;
+    margin-top:6px;
+  }
+
+  /* task / checklist */
+  ul.tasklist{list-style:none;margin:0;padding:0;}
+  ul.tasklist li{
+    display:flex;align-items:center;gap:10px;
+    padding:7px 0;
+    border-bottom:1px dashed #F2E2E7;
+    font-size:.9rem;
+  }
+  ul.tasklist li:last-child{border-bottom:none;}
+  ul.tasklist input[type=checkbox]{
+    width:18px;height:18px;accent-color:var(--rose);flex-shrink:0;
+  }
+  ul.tasklist li.done span.txt{text-decoration:line-through;color:var(--ink-soft);}
+  .del-x{margin-left:auto;color:#D9B7C2;cursor:pointer;font-size:.85rem;}
+  .add-row{display:flex;gap:8px;margin-top:10px;}
+  .add-row input{
+    flex:1;padding:8px 12px;border-radius:14px;border:1px solid #F0DCE2;
+    font-family:'Quicksand',sans-serif;font-size:.85rem;outline:none;
+  }
+  .add-row input:focus{border-color:var(--blush-deep);}
+  .add-row button{
+    background:var(--sage-deep);border:none;color:#2E4A2C;
+    padding:8px 14px;border-radius:14px;font-weight:700;cursor:pointer;font-size:.85rem;
+  }
+
+  /* weather */
+  .weather-box{display:flex;align-items:center;gap:16px;}
+  .weather-temp{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--mauve);}
+  .weather-meta{font-size:.82rem;color:var(--ink-soft);}
+  .loc-row{display:flex;gap:8px;margin-top:12px;}
+  .loc-row input{flex:1;padding:7px 10px;border-radius:12px;border:1px solid #F0DCE2;font-family:'Quicksand',sans-serif;font-size:.82rem;outline:none;}
+  .loc-row button{background:var(--blush);border:none;color:var(--mauve);border-radius:12px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:.8rem;}
+
+  /* turkish word card */
+  .tw-box{
+    background:var(--lilac);
+    border-radius:16px;
+    padding:14px 16px;
+  }
+  .tw-word{font-family:'Playfair Display',serif;font-style:italic;font-size:1.4rem;color:var(--mauve);}
+  .tw-en{font-size:.85rem;color:var(--ink-soft);margin:2px 0 8px;}
+  .tw-sentence{font-size:.85rem;}
+  details.tw-log{margin-top:10px;font-size:.8rem;color:var(--ink-soft);}
+  details.tw-log summary{cursor:pointer;font-weight:700;color:var(--mauve);}
+
+  /* quran verse */
+  .verse-box{
+    background:var(--sage);
+    border-radius:16px;
+    padding:16px 18px;
+    text-align:center;
+  }
+  .verse-ref{font-size:.75rem;color:#5C7A57;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+  .verse-text{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem;margin:8px 0;color:#3D5A38;}
+  .verse-note{font-size:.8rem;color:#5C7A57;}
+
+  /* artist tags */
+  .tag{
+    display:inline-block;background:var(--blush);color:var(--mauve);
+    font-size:.72rem;padding:3px 9px;border-radius:20px;margin:2px 3px 0 0;
+  }
+
+  footer{
+    text-align:center;
+    font-family:'Caveat',cursive;
+    font-size:1.1rem;
+    color:var(--rose);
+    margin-top:30px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card-body, .chev{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="tape"></div>
+    <h1 class="title">the daily lys<span class="script">good morning, gorgeous 🌷</span></h1>
+    <div class="date-line" id="dateLine"></div>
+    <input class="name-edit" id="nameInput" placeholder="what should I call you?">
+  </header>
+
+  <!-- ================= ASSISTANT'S RUNDOWN ================= -->
+  <section class="card open" data-key="rundown">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--blush);">☁️</div>
+      <div class="card-titles"><h2>the assistant's rundown</h2><p>weather · calendar · today's tasks</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="subsection">
+        <div class="sub-label">weather</div>
+        <div class="weather-box" id="weatherBox"><span class="placeholder">loading weather…</span></div>
+        <div class="loc-row">
+          <input id="locInput" placeholder="change location (e.g. Chicago, IL)">
+          <button onclick="changeLocation()">set</button>
+        </div>
+      </div>
+      <div class="subsection">
+        <div class="sub-label">today's calendar <button class="refresh-btn" id="calBtn" onclick="fetchCalendar()">refresh</button></div>
+        <div class="content-box empty" id="calBox">tap refresh to sync from Google Calendar</div>
+        <div class="timestamp" id="calStamp"></div>
+      </div>
+      <div class="subsection">
+        <div class="sub-label">today's tasks</div>
+        <ul class="tasklist" id="taskList"></ul>
+        <div class="add-row"><input id="taskInput" placeholder="add a task…" onkeydown="if(event.key==='Enter')addTask()"><button onclick="addTask()">add</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOT OFF THE PRESS ================= -->
+  <section class="card" data-key="news">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--lilac);">📰</div>
+      <div class="card-titles"><h2>hot off the press</h2><p>world · US · Türkiye headlines</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="subsection"><div class="sub-label">world headlines (the economist) <button class="refresh-btn" onclick="fetchAndRender('worldNews', worldNewsPrompt(), true, false, 'worldNewsBox', this)">refresh</button></div><div class="content-box empty" id="worldNewsBox">tap refresh for today's top world stories</div><div class="timestamp" id="worldNewsBox-stamp"></div></div>
+      <div class="subsection"><div class="sub-label">top US news <button class="refresh-btn" onclick="fetchAndRender('usNews', usNewsPrompt(), true, false, 'usNewsBox', this)">refresh</button></div><div class="content-box empty" id="usNewsBox">tap refresh for today's top US stories</div><div class="timestamp" id="usNewsBox-stamp"></div></div>
+      <div class="subsection"><div class="sub-label">news from Türkiye <button class="refresh-btn" onclick="fetchAndRender('trNews', trNewsPrompt(), true, false, 'trNewsBox', this)">refresh</button></div><div class="content-box empty" id="trNewsBox">tap refresh for today's top Turkish headlines</div><div class="timestamp" id="trNewsBox-stamp"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= INSHALLAH ================= -->
+  <section class="card" data-key="verse">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--sage);">🌙</div>
+      <div class="card-titles"><h2>and we say, inshallah</h2><p>verse of the day</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="verse-box" id="verseBox"></div>
+    </div>
+  </section>
+
+  <!-- ================= SOCIAL BUTTERFLY ================= -->
+  <section class="card" data-key="social">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--blush);">🦋</div>
+      <div class="card-titles"><h2>the social butterfly</h2><p>Chicago walks, runs, books, mahjong + more</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="subsection"><div class="sub-label">girls' walk events <button class="refresh-btn" onclick="fetchAndRender('walks', socialPrompt('women-focused social walk events'), true, false, 'walksBox', this)">refresh</button></div><div class="content-box empty" id="walksBox">tap refresh to find events this week</div></div>
+      <div class="subsection"><div class="sub-label">run club events <button class="refresh-btn" onclick="fetchAndRender('runs', socialPrompt('run club group runs'), true, false, 'runsBox', this)">refresh</button></div><div class="content-box empty" id="runsBox">tap refresh to find events this week</div></div>
+      <div class="subsection"><div class="sub-label">book club events <button class="refresh-btn" onclick="fetchAndRender('bookclubs', socialPrompt('book club meetups'), true, false, 'bookclubsBox', this)">refresh</button></div><div class="content-box empty" id="bookclubsBox">tap refresh to find events this week</div></div>
+      <div class="subsection"><div class="sub-label">mahjong (beginner friendly) <button class="refresh-btn" onclick="fetchAndRender('mahjong', socialPrompt('beginner-friendly mahjong meetups or lessons'), true, false, 'mahjongBox', this)">refresh</button></div><div class="content-box empty" id="mahjongBox">tap refresh to find events this week</div></div>
+      <div class="subsection"><div class="sub-label">other opportunities to get out there <button class="refresh-btn" onclick="fetchAndRender('otherops', otherOppsPrompt(), true, false, 'otheropsBox', this)">refresh</button></div><div class="content-box empty" id="otheropsBox">tap refresh for more ideas curated for you</div></div>
+    </div>
+  </section>
+
+  <!-- ================= EDUCATED GIRLIE ================= -->
+  <section class="card" data-key="educated">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--gold);">🎓</div>
+      <div class="card-titles"><h2>the educated girlie</h2><p>marketing · stocks · reading · Turkish word</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="subsection"><div class="sub-label">marketing news <button class="refresh-btn" onclick="fetchAndRender('mktg', 'Give 4-5 concise bullet points on the latest marketing / advertising / brand industry news from the last day or two. Plain text bullets, no markdown symbols, each under 25 words.', true, false, 'mktgBox', this)">refresh</button></div><div class="content-box empty" id="mktgBox">tap refresh for today's marketing news</div></div>
+      <div class="subsection"><div class="sub-label">stock news summary <button class="refresh-btn" onclick="fetchAndRender('stocks', 'Give a short 4-5 bullet summary of the US stock market today: major indices (S&P 500, Nasdaq, Dow) direction and percent change, and 1-2 notable individual stock movers with a brief reason. Plain text, no markdown symbols.', true, false, 'stocksBox', this)">refresh</button></div><div class="content-box empty" id="stocksBox">tap refresh for today's market summary</div></div>
+      <div class="subsection">
+        <div class="sub-label">reading list</div>
+        <ul class="tasklist" id="readList"></ul>
+        <div class="add-row"><input id="readInput" placeholder="paste an article title or link…" onkeydown="if(event.key==='Enter')addRead()"><button onclick="addRead()">add</button></div>
+      </div>
+      <div class="subsection">
+        <div class="sub-label">Turkish word of the day</div>
+        <div class="tw-box" id="twBox"></div>
+        <details class="tw-log"><summary>see past words</summary><div id="twLog" style="margin-top:8px;"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOT GOSSIP ================= -->
+  <section class="card" data-key="gossip">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--lilac);">💌</div>
+      <div class="card-titles"><h2>the hot gossip</h2><p>shows, books, Chicago spots, concerts</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="subsection">
+        <div class="sub-label">shows I follow</div>
+        <ul class="tasklist" id="showsList"></ul>
+        <div class="add-row"><input id="showInput" placeholder="add a show you follow…" onkeydown="if(event.key==='Enter')addShow()"><button onclick="addShow()">add</button></div>
+        <button class="refresh-btn" style="margin-top:8px;" onclick="fetchAndRender('showsNews', showsPrompt(), true, false, 'showsNewsBox', this)">check for new episodes</button>
+        <div class="content-box empty" id="showsNewsBox" style="margin-top:8px;">checks new episode news for your listed shows</div>
+      </div>
+      <div class="subsection">
+        <div class="sub-label">books I've read / series to continue</div>
+        <ul class="tasklist" id="booksList"></ul>
+        <div class="add-row"><input id="bookInput" placeholder="add a book or series…" onkeydown="if(event.key==='Enter')addBook()"><button onclick="addBook()">add</button></div>
+      </div>
+      <div class="subsection">
+        <div class="sub-label">authors I follow</div>
+        <ul class="tasklist" id="authorsList"></ul>
+        <div class="add-row"><input id="authorInput" placeholder="add an author…" onkeydown="if(event.key==='Enter')addAuthor()"><button onclick="addAuthor()">add</button></div>
+      </div>
+      <div class="subsection"><div class="sub-label">book recommendations <button class="refresh-btn" onclick="fetchAndRender('bookrecs', bookRecsPrompt(), true, false, 'bookrecsBox', this)">refresh</button></div><div class="content-box empty" id="bookrecsBox">tap refresh for picks based on your books/authors above</div></div>
+      <div class="subsection"><div class="sub-label">new in Chicago <button class="refresh-btn" onclick="fetchAndRender('newchi', 'What is new in Chicago this week — new restaurant openings, new Pilates/fitness studios, new bars or cafes. 4-5 concise plain text bullets, no markdown symbols.', true, false, 'newchiBox', this)">refresh</button></div><div class="content-box empty" id="newchiBox">tap refresh for what's new around the city</div></div>
+      <div class="subsection"><div class="sub-label">trending in Chicago <button class="refresh-btn" onclick="fetchAndRender('trendchi', 'What is trending right now in Chicago — buzzy coffee shops, Pilates/fitness classes, popular spots people are talking about. 4-5 concise plain text bullets, no markdown symbols.', true, false, 'trendchiBox', this)">refresh</button></div><div class="content-box empty" id="trendchiBox">tap refresh for what's buzzing in the city</div></div>
+      <div class="subsection"><div class="sub-label">artists I follow — Chicago concerts <button class="refresh-btn" onclick="fetchAndRender('concerts', concertsPrompt(), true, false, 'concertsBox', this)">refresh</button></div><div class="content-box empty" id="concertsBox">tap refresh to check tour dates near Chicago</div>
+        <div id="artistTags" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AESTHETIC ================= -->
+  <section class="card" data-key="aesthetic">
+    <div class="card-head">
+      <div class="card-icon" style="background:var(--blush-deep);">✨</div>
+      <div class="card-titles"><h2>the aesthetic</h2><p>moodboard · Vogue · fashion trends</p></div>
+      <div class="chev">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="subsection">
+        <div class="sub-label">moodboard</div>
+        <p class="placeholder" style="margin:0 0 8px;">no live Pinterest sync is possible here — paste image links you love and I'll keep them for you.</p>
+        <ul class="tasklist" id="moodList"></ul>
+        <div class="add-row"><input id="moodInput" placeholder="paste an image link or note…" onkeydown="if(event.key==='Enter')addMood()"><button onclick="addMood()">add</button></div>
+      </div>
+      <div class="subsection"><div class="sub-label">Vogue trends <button class="refresh-btn" onclick="fetchAndRender('vogue', 'Summarize the latest fashion trend coverage from Vogue in 4-5 concise plain text bullets, no markdown symbols.', true, false, 'vogueBox', this)">refresh</button></div><div class="content-box empty" id="vogueBox">tap refresh for the latest from Vogue</div></div>
+      <div class="subsection"><div class="sub-label">fashion trends <button class="refresh-btn" onclick="fetchAndRender('fashion', 'What are the top fashion trends right now across multiple sources (not just one outlet)? 4-5 concise plain text bullets, no markdown symbols.', true, false, 'fashionBox', this)">refresh</button></div><div class="content-box empty" id="fashionBox">tap refresh for what's trending</div></div>
+    </div>
+  </section>
+
+  <footer>made with love, for you 🎀</footer>
+</div>
+
+<script>
+/* ---------------- storage helpers (localStorage — persists per browser) ---------------- */
+async function sGet(key){ try{ const v = localStorage.getItem('dailylys:'+key); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+async function sSet(key, val){ try{ localStorage.setItem('dailylys:'+key, JSON.stringify(val)); }catch(e){ console.error('storage set failed', key, e); } }
+
+/* ---------------- accordion ---------------- */
+document.querySelectorAll('.card-head').forEach(h=>{
+  h.addEventListener('click', ()=>{
+    const card = h.closest('.card');
+    const wasClosed = !card.classList.contains('open');
+    card.classList.toggle('open');
+    const body = card.querySelector('.card-body');
+    body.style.maxHeight = card.classList.contains('open') ? body.scrollHeight + 800 + 'px' : '0px';
+    if(wasClosed) autoLoadSection(card.dataset.key);
+  });
+});
+
+/* auto-trigger each section's refresh buttons the first time a card opens, if nothing cached yet */
+const autoLoadedCards = new Set();
+async function autoLoadSection(key){
+  if(autoLoadedCards.has(key)) return;
+  autoLoadedCards.add(key);
+  const card = document.querySelector(`.card[data-key="${key}"]`);
+  if(!card) return;
+  // click every refresh button in this card that still shows a placeholder (empty) content box
+  const buttons = card.querySelectorAll('.refresh-btn');
+  for(const btn of buttons){
+    const box = btn.closest('.subsection')?.querySelector('.content-box');
+    if(box && box.classList.contains('empty')){
+      btn.click();
+      await new Promise(r=>setTimeout(r, 250)); // stagger requests slightly
+    }
+  }
+}
+function reflowOpenCards(){
+  document.querySelectorAll('.card.open .card-body').forEach(b=>{ b.style.maxHeight = b.scrollHeight + 400 + 'px'; });
+}
+
+/* ---------------- date + name ---------------- */
+function renderDate(){
+  const d = new Date();
+  document.getElementById('dateLine').textContent = d.toLocaleDateString(undefined,{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+}
+renderDate();
+(async ()=>{
+  const name = await sGet('display-name');
+  const input = document.getElementById('nameInput');
+  if(name) input.value = name;
+  input.addEventListener('change', ()=> sSet('display-name', input.value));
+})();
+
+/* ---------------- Claude API helper (via our own serverless proxy, keeps API key server-side) ---------------- */
+async function callClaude(prompt, {webSearch=false} = {}){
+  const res = await fetch("/api/ask", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ prompt, webSearch })
+  });
+  const data = await res.json();
+  if(data.error) throw new Error(data.error);
+  return (data.text || "").trim();
+}
+
+async function fetchAndRender(cacheKey, prompt, webSearch, useMcp, elId, btnEl){
+  const el = document.getElementById(elId);
+  const btn = btnEl || (typeof event !== 'undefined' ? event.target : null);
+  el.classList.remove('empty');
+  el.textContent = "fetching fresh info…";
+  try{
+    const text = await callClaude(prompt, {webSearch});
+    el.textContent = text;
+    const stamp = document.getElementById(elId + '-stamp');
+    const now = new Date().toLocaleString(undefined,{hour:'numeric',minute:'2-digit'});
+    if(stamp) stamp.textContent = "updated " + now;
+    await sSet('cache:'+cacheKey, {text, ts: Date.now()});
+  }catch(e){
+    el.textContent = "couldn't fetch this right now — try again in a bit.";
+    console.error(e);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "refresh"; }
+    reflowOpenCards();
+  }
+}
+
+/* restore cached AI sections on load */
+async function restoreCache(id, boxId){
+  const c = await sGet('cache:'+id);
+  if(c && c.text){
+    const box = document.getElementById(boxId);
+    box.classList.remove('empty');
+    box.textContent = c.text;
+    const stamp = document.getElementById(boxId+'-stamp');
+    if(stamp) stamp.textContent = "updated " + new Date(c.ts).toLocaleString(undefined,{hour:'numeric',minute:'2-digit', month:'short', day:'numeric'});
+  }
+}
+['worldNews:worldNewsBox','usNews:usNewsBox','trNews:trNewsBox','walks:walksBox','runs:runsBox','bookclubs:bookclubsBox','mahjong:mahjongBox','otherops:otheropsBox','mktg:mktgBox','stocks:stocksBox','showsNews:showsNewsBox','bookrecs:bookrecsBox','newchi:newchiBox','trendchi:trendchiBox','concerts:concertsBox','vogue:vogueBox','fashion:fashionBox'].forEach(pair=>{
+  const [id, box] = pair.split(':'); restoreCache(id, box);
+});
+
+/* ---------------- prompt builders ---------------- */
+function worldNewsPrompt(){ return "Give the top 5 world news headlines right now, in the style/spirit of The Economist's global coverage priorities (geopolitics, economics, major world events). Plain text bullets, one line each, no markdown symbols, under 25 words per bullet."; }
+function usNewsPrompt(){ return "Give the top 5 US news headlines right now. Plain text bullets, one line each, no markdown symbols, under 25 words per bullet."; }
+function trNewsPrompt(){ return "Give the top 5 news headlines from Türkiye (Turkey) right now. Plain text bullets, one line each, no markdown symbols, under 25 words per bullet."; }
+function socialPrompt(kind){ return `Find 3-4 upcoming ${kind} happening in Chicago in the next 1-2 weeks. For each: event name, date, neighborhood/venue if known. Plain text bullets, no markdown symbols. If nothing specific is findable, suggest the best-known recurring Chicago groups/organizers for this activity instead.`; }
+function otherOppsPrompt(){ return "Suggest 4 specific types of social or hobby events happening in Chicago this week that would appeal to a social, curious young woman interested in wellness, books, and community — beyond walking groups, run clubs, book clubs, and mahjong (which are already covered elsewhere). Plain text bullets, no markdown symbols, name real organizers or venues where possible."; }
+function showsPrompt(){
+  return sGet('shows').then(list=>{
+    const names = (list||[]).map(s=>s.text).join(', ') || 'no shows listed yet';
+    return `Check for recent or upcoming new episode news for these TV shows: ${names}. For each show with news, one plain text bullet with the show name and what's new (renewal, new season date, latest episode). No markdown symbols. If a show has no recent news, skip it.`;
+  });
+}
+function bookRecsPrompt(){
+  return Promise.all([sGet('books'), sGet('authors')]).then(([books, authors])=>{
+    const b = (books||[]).map(x=>x.text).join(', ') || 'no books listed yet';
+    const a = (authors||[]).map(x=>x.text).join(', ') || 'no authors listed yet';
+    return `Based on someone who has read/enjoyed these books: ${b}, and follows these authors: ${a} — recommend 4 books they'd likely enjoy next. For each: title, author, one line on why it fits. Plain text bullets, no markdown symbols.`;
+  });
+}
+function concertsPrompt(){
+  return sGet('artists').then(list=>{
+    const names = (list||[]).map(a=>a.text).join(', ');
+    return `Check which of these artists have upcoming concerts, tours, or festival dates in or near Chicago in the next 6 months: ${names}. List only the ones with findable Chicago-area dates — artist, venue, date. Plain text bullets, no markdown symbols. If none are findable, say so briefly.`;
+  });
+}
+// wrap async prompt builders so fetchAndRender receives resolved strings
+const _origFetchAndRender = fetchAndRender;
+fetchAndRender = async function(cacheKey, promptOrPromise, webSearch, useMcp, elId){
+  const prompt = (promptOrPromise instanceof Promise) ? await promptOrPromise : promptOrPromise;
+  return _origFetchAndRender(cacheKey, prompt, webSearch, useMcp, elId);
+};
+
+/* ---------------- weather (Open-Meteo, live, no key) ---------------- */
+async function loadWeather(){
+  let loc = await sGet('weather-location');
+  if(!loc) loc = {name:'Chicago, IL', lat:41.8781, lon:-87.6298};
+  try{
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,apparent_temperature&temperature_unit=fahrenheit&timezone=auto`);
+    const d = await r.json();
+    const code = d.current.weather_code;
+    const emoji = weatherEmoji(code);
+    document.getElementById('weatherBox').innerHTML = `
+      <div style="font-size:2.2rem;">${emoji}</div>
+      <div>
+        <div class="weather-temp">${Math.round(d.current.temperature_2m)}°F</div>
+        <div class="weather-meta">feels like ${Math.round(d.current.apparent_temperature)}° · ${loc.name}</div>
+      </div>`;
+  }catch(e){
+    document.getElementById('weatherBox').innerHTML = '<span class="placeholder">could not load weather right now</span>';
+  }
+}
+function weatherEmoji(code){
+  if(code===0) return '☀️';
+  if([1,2].includes(code)) return '🌤️';
+  if(code===3) return '☁️';
+  if([45,48].includes(code)) return '🌫️';
+  if([51,53,55,56,57].includes(code)) return '🌦️';
+  if([61,63,65,66,67,80,81,82].includes(code)) return '🌧️';
+  if([71,73,75,77,85,86].includes(code)) return '❄️';
+  if([95,96,99].includes(code)) return '⛈️';
+  return '🌥️';
+}
+async function changeLocation(){
+  const q = document.getElementById('locInput').value.trim();
+  if(!q) return;
+  try{
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1`);
+    const d = await r.json();
+    if(d.results && d.results.length){
+      const res = d.results[0];
+      const loc = {name: res.name + (res.admin1?', '+res.admin1:''), lat: res.latitude, lon: res.longitude};
+      await sSet('weather-location', loc);
+      document.getElementById('locInput').value='';
+      loadWeather();
+    }else{
+      alert("couldn't find that place — try a different spelling");
+    }
+  }catch(e){ alert("location lookup failed, try again"); }
+}
+loadWeather();
+
+/* ---------------- calendar via our own /api/calendar endpoint (reads your Google Calendar secret iCal feed) ---------------- */
+async function fetchCalendar(){
+  const btn = document.getElementById('calBtn');
+  const box = document.getElementById('calBox');
+  btn.disabled = true; btn.textContent = '…';
+  box.classList.remove('empty');
+  box.textContent = 'syncing with Google Calendar…';
+  try{
+    const r = await fetch('/api/calendar');
+    const data = await r.json();
+    if(data.error) throw new Error(data.error);
+    let text;
+    if(!data.events || data.events.length === 0){
+      text = data.note || "nothing on the calendar today — enjoy the open space.";
+    }else{
+      text = data.events.map(e => `${e.time} – ${e.title}`).join('\n');
+    }
+    box.textContent = text;
+    document.getElementById('calStamp').textContent = "synced " + new Date().toLocaleString(undefined,{hour:'numeric',minute:'2-digit'});
+    await sSet('cache:calendar', {text, ts: Date.now()});
+  }catch(e){
+    box.textContent = "couldn't sync calendar right now — try again in a bit.";
+    console.error(e);
+  }finally{
+    btn.disabled = false; btn.textContent = 'refresh';
+    reflowOpenCards();
+  }
+}
+restoreCache('calendar','calBox');
+
+/* ---------------- generic checklist factory ---------------- */
+function makeChecklist(storageKey, listElId, inputElId){
+  async function render(){
+    const items = (await sGet(storageKey)) || [];
+    const ul = document.getElementById(listElId);
+    ul.innerHTML = '';
+    items.forEach(it=>{
+      const li = document.createElement('li');
+      if(it.done) li.classList.add('done');
+      li.innerHTML = `<input type="checkbox" ${it.done?'checked':''}> <span class="txt">${escapeHtml(it.text)}</span> <span class="del-x">✕</span>`;
+      li.querySelector('input').addEventListener('change', async ()=>{
+        it.done = !it.done; await sSet(storageKey, items); render();
+      });
+      li.querySelector('.del-x').addEventListener('click', async ()=>{
+        const idx = items.indexOf(it); items.splice(idx,1); await sSet(storageKey, items); render();
+      });
+      ul.appendChild(li);
+    });
+    reflowOpenCards();
+  }
+  async function add(text){
+    if(!text.trim()) return;
+    const items = (await sGet(storageKey)) || [];
+    items.push({text: text.trim(), done:false});
+    await sSet(storageKey, items);
+    document.getElementById(inputElId).value='';
+    render();
+  }
+  render();
+  return {render, add};
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const tasksC = makeChecklist('tasks','taskList','taskInput');
+function addTask(){ tasksC.add(document.getElementById('taskInput').value); }
+
+const readC = makeChecklist('reading-list','readList','readInput');
+function addRead(){ readC.add(document.getElementById('readInput').value); }
+
+const showsC = makeChecklist('shows','showsList','showInput');
+function addShow(){ showsC.add(document.getElementById('showInput').value); }
+
+const booksC = makeChecklist('books','booksList','bookInput');
+function addBook(){ booksC.add(document.getElementById('bookInput').value); }
+
+const authorsC = makeChecklist('authors','authorsList','authorInput');
+function addAuthor(){ authorsC.add(document.getElementById('authorInput').value); }
+
+const moodC = makeChecklist('mood','moodList','moodInput');
+function addMood(){ moodC.add(document.getElementById('moodInput').value); }
+
+/* ---------------- artists (preloaded, editable) ---------------- */
+const DEFAULT_ARTISTS = ["AKDO","Alex Guesta","Alex Warren","Andrea Carri","Ane Brun","Archer Marsh","Atta Boy","Atwood Quartet","bbno$","Benson Boone","Beyoncé","Billie Eilish","Brooks & Dunn","Carrie Underwood","Dasha","DJ Goja","Drake","Duomo","Ella Langley","Elton John","Good Neighbours","Gracie Abrams","Ground Zero Academy Orchestra","Haley Reinhart","Harry Styles","Helena","HUGEL","John Summit","Kacey Musgraves","Kelsea Ballerini","Kris Bowers","Lorde","Luke Combs","Lvbel C5","Mari Froes","Max McNown","Megan Moroney","Meghan Trainor","Michael Marcagi","Miley Cyrus","Morgan Wallen","Myles Smith","Noah Cyrus","Noah Kahan","Olivia Rodrigo","Peter Gregson","Richy Mitch & The Coal Miners","ROLE MODEL","Sabrina Carpenter","Selena Gomez","Shimmer","sombr","Stephen Sanchez","Strings From Paris","Sweet Strings","Tame Impala","Tash Sultana","Tate McRae","Taylor Swift","Teddy Swims","The Avener","Tiësto","Trinix","UZI","Valentino Khan","Vance Joy","Vitamin String Quartet","Willow Avalon","Young Franco","Zach Bryan","Σtella"];
+async function initArtists(){
+  let list = await sGet('artists');
+  if(!list){
+    list = DEFAULT_ARTISTS.map(n=>({text:n, done:false}));
+    await sSet('artists', list);
+  }
+  const wrap = document.getElementById('artistTags');
+  wrap.innerHTML = list.map(a=>`<span class="tag">${escapeHtml(a.text)}</span>`).join('');
+}
+initArtists();
+
+/* ---------------- Turkish word of the day (curated, rotates daily) ---------------- */
+const TURKISH_WORDS = [
+  {tr:"günaydın", en:"good morning", ex:"Günaydın! — say it to greet everyone before 10am."},
+  {tr:"afiyet olsun", en:"enjoy your meal", ex:"Said after someone finishes eating, like a warm 'bon appétit' in reverse."},
+  {tr:"canım", en:"my dear / my soul", ex:"A term of endearment — canım, nasılsın? (my dear, how are you?)"},
+  {tr:"maşallah", en:"what God has willed (admiration)", ex:"Said when praising something beautiful, to ward off the evil eye."},
+  {tr:"kolay gelsin", en:"may it come easy (said to someone working)", ex:"You'd say this passing a shopkeeper or someone hard at work."},
+  {tr:"huzur", en:"peace / inner calm", ex:"İçimde huzur var — 'there is peace within me.'"},
+  {tr:"şükür", en:"gratitude / thankfulness", ex:"Çok şükür — 'thank goodness,' said often in daily conversation."},
+  {tr:"keyif", en:"pleasure / enjoyment", ex:"Keyif alıyorum — 'I'm enjoying this.'"},
+  {tr:"sıcak", en:"warm / hot", ex:"Hava çok sıcak — 'the weather is very hot.'"},
+  {tr:"güzel", en:"beautiful / nice", ex:"Çok güzel! — 'so beautiful!' — used for people, views, everything."},
+  {tr:"arkadaş", en:"friend", ex:"En iyi arkadaşım — 'my best friend.'"},
+  {tr:"deniz", en:"sea", ex:"Deniz kenarında — 'by the seaside.'"},
+  {tr:"yıldız", en:"star", ex:"Gökyüzünde yıldızlar — 'stars in the sky.'"},
+  {tr:"umut", en:"hope", ex:"Umudumu kaybetmedim — 'I haven't lost my hope.'"},
+  {tr:"sabır", en:"patience", ex:"Sabırlı ol — 'be patient.'"},
+  {tr:"aile", en:"family", ex:"Ailem benim için her şey — 'my family is everything to me.'"},
+  {tr:"hayal", en:"dream / imagination", ex:"Hayalini kur — 'dream your dream.'"},
+  {tr:"gönül", en:"heart (figurative)", ex:"Gönülden — 'from the heart,' said with sincerity."},
+  {tr:"neşe", en:"joy / cheerfulness", ex:"Neşeyle gülümsedi — 'she smiled with joy.'"},
+  {tr:"rüzgar", en:"wind", ex:"Rüzgar çok güzel esiyor — 'the wind is blowing nicely.'"},
+  {tr:"sevgi", en:"love / affection", ex:"Sevgiyle — 'with love,' a sweet way to sign off."},
+  {tr:"özlem", en:"longing / missing someone", ex:"Seni özledim — 'I missed you.'"},
+  {tr:"ışık", en:"light", ex:"Işık saçıyor — 'it's shining light.'"},
+  {tr:"yolculuk", en:"journey / trip", ex:"İyi yolculuklar — 'have a good journey.'"},
+  {tr:"başarı", en:"success", ex:"Başarılar dilerim — 'I wish you success.'"},
+  {tr:"kahve", en:"coffee", ex:"Bir kahve alalım mı? — 'shall we grab a coffee?'"},
+  {tr:"kitap", en:"book", ex:"Bu kitabı çok sevdim — 'I loved this book.'"},
+  {tr:"müzik", en:"music", ex:"Müzik dinlemeyi seviyorum — 'I love listening to music.'"},
+  {tr:"dostluk", en:"friendship", ex:"Gerçek dostluk nadirdir — 'true friendship is rare.'"},
+  {tr:"huzurlu", en:"peaceful", ex:"Huzurlu bir gün — 'a peaceful day.'"}
+];
+function dayOfYear(d){ const start = new Date(d.getFullYear(),0,0); return Math.floor((d - start) / 86400000); }
+async function loadTurkishWord(){
+  const idx = dayOfYear(new Date()) % TURKISH_WORDS.length;
+  const w = TURKISH_WORDS[idx];
+  document.getElementById('twBox').innerHTML = `
+    <div class="tw-word">${w.tr}</div>
+    <div class="tw-en">${w.en}</div>
+    <div class="tw-sentence">${w.ex}</div>`;
+  let log = (await sGet('turkish-log')) || [];
+  const todayStr = new Date().toDateString();
+  if(!log.find(l=>l.date===todayStr)){
+    log.unshift({date:todayStr, tr:w.tr, en:w.en});
+    log = log.slice(0,60);
+    await sSet('turkish-log', log);
+  }
+  document.getElementById('twLog').innerHTML = log.map(l=>`<div>${l.date}: <strong>${l.tr}</strong> — ${l.en}</div>`).join('');
+}
+loadTurkishWord();
+
+/* ---------------- Quran verse of the day (curated, own paraphrase, rotates) ---------------- */
+const VERSES = [
+  {ref:"Surah Al-Baqarah 2:286", text:"God does not burden a soul beyond what it can bear.", note:"A reminder that whatever you're carrying today, you have the capacity to carry it."},
+  {ref:"Surah Ash-Sharh 94:5-6", text:"With every hardship comes ease.", note:"Said twice for emphasis — relief is not just possible, it's promised."},
+  {ref:"Surah Al-Baqarah 2:153", text:"Seek help through patience and prayer.", note:"Two steady anchors to return to on hard days."},
+  {ref:"Surah At-Talaq 65:3", text:"Whoever puts their trust in God — He is sufficient for them.", note:"A gentle nudge to loosen your grip and trust the process."},
+  {ref:"Surah Ar-Ra'd 13:11", text:"God does not change the condition of a people until they change what is within themselves.", note:"Growth starts on the inside before it shows on the outside."},
+  {ref:"Surah Al-Furqan 25:74", text:"A prayer for spouses and offspring to be a comfort to the eyes.", note:"A verse often recited as a hope for one's family."},
+  {ref:"Surah Yusuf 12:87", text:"Do not despair of the mercy of God.", note:"Even in the lowest moments, mercy stays within reach."},
+  {ref:"Surah Al-Isra 17:80", text:"A prayer to enter and leave situations with truth, and to be granted supporting strength.", note:"A verse for new beginnings and transitions."},
+  {ref:"Surah Al-Anfal 8:2", text:"True believers are those whose hearts tremble in awe when God is mentioned.", note:"A description of the quiet, reverent feeling faith can bring."},
+  {ref:"Surah Al-Ankabut 29:69", text:"Those who strive in God's cause will be guided to His ways.", note:"Effort and sincerity open doors."},
+  {ref:"Surah Ibrahim 14:7", text:"If you are grateful, God will surely increase you.", note:"Gratitude is framed here as something that multiplies."},
+  {ref:"Surah Al-Baqarah 2:216", text:"You may dislike something which is good for you, and love something which is bad for you.", note:"A reminder that our own perspective is limited."},
+  {ref:"Surah Al-Fajr 89:27-28", text:"O tranquil soul, return to your Lord, well-pleased and pleasing to Him.", note:"A verse of deep peace and belonging."},
+  {ref:"Surah Al-Imran 3:159", text:"Consult with others in matters, and once resolved, put your trust in God.", note:"On balancing wisdom-seeking with surrender."},
+  {ref:"Surah An-Nur 24:35", text:"God is the Light of the heavens and the earth.", note:"One of the most reflective, luminous verses in the Quran."},
+  {ref:"Surah Al-Baqarah 2:45", text:"Seek help through patience and prayer, and truly it is hard except for the humble.", note:"Humility is what makes patience possible."},
+  {ref:"Surah Al-Waqiah 56:35-38", text:"A description of companions created anew, full of love.", note:"Often reflected on for its imagery of renewal and affection."},
+  {ref:"Surah Ta-Ha 20:25-26", text:"My Lord, expand my chest for me, and ease my task for me.", note:"A short prayer for calm before something difficult."},
+  {ref:"Surah Al-Baqarah 2:152", text:"Remember Me, and I will remember you.", note:"A verse about the two-way nature of remembrance."},
+  {ref:"Surah Az-Zumar 39:53", text:"Do not despair of the mercy of God — He forgives all sins.", note:"A verse often turned to for comfort and second chances."},
+  {ref:"Surah Al-Baqarah 2:201", text:"Our Lord, give us good in this world and good in the next.", note:"A simple, complete prayer for both dimensions of life."},
+  {ref:"Surah Luqman 31:17", text:"Advice to be steadfast in prayer, encourage good, and be patient with hardship.", note:"Practical guidance passed from a father to his son."},
+  {ref:"Surah Al-Hijr 15:56", text:"Who despairs of the mercy of their Lord except those who have gone astray?", note:"Despair itself is framed as the thing to guard against."},
+  {ref:"Surah Al-Baqarah 2:186", text:"When My servants ask about Me, I am near.", note:"A verse of closeness and accessibility."},
+  {ref:"Surah At-Tin 95:4", text:"We created the human being in the best of forms.", note:"A grounding reminder of inherent worth."},
+  {ref:"Surah Al-Ahzab 33:41-42", text:"Remember God often, and glorify Him morning and evening.", note:"An invitation to bookend the day with reflection."},
+  {ref:"Surah Al-Baqarah 2:255 (Ayat al-Kursi, opening)", text:"God — there is no deity except Him, the Ever-Living, Sustainer of all existence.", note:"The opening of one of the most recited verses in the Quran."},
+  {ref:"Surah Al-Qasas 28:77", text:"Seek, through what God has given you, the home of the Hereafter, without forgetting your share of this world.", note:"A balance between spiritual and worldly life."},
+  {ref:"Surah Al-Insan 76:9", text:"We feed you only for the sake of God — we seek no reward or thanks.", note:"A verse describing sincere, unconditional giving."},
+  {ref:"Surah Al-Baqarah 2:286 (closing)", text:"Our Lord, do not place upon us a burden like the one You placed on those before us.", note:"A prayer for manageable trials."}
+];
+function loadVerse(){
+  const idx = dayOfYear(new Date()) % VERSES.length;
+  const v = VERSES[idx];
+  document.getElementById('verseBox').innerHTML = `
+    <div class="verse-ref">${v.ref}</div>
+    <div class="verse-text">"${v.text}"</div>
+    <div class="verse-note">${v.note}</div>`;
+}
+loadVerse();
+
+</script>
+</body>
+</html>
